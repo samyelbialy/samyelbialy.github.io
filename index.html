@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سامي أحمد | محاسب عام</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Tajawal', 'Cairo', 'sans-serif'],
+                        english: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1E293B',
+                            900: '#0F172A',
+                            950: '#090D16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- html2pdf.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        html[dir="ltr"] body {
+            font-family: 'Inter', sans-serif;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+        }
+        html[dir="ltr"] h1, html[dir="ltr"] h2, html[dir="ltr"] h3, html[dir="ltr"] .font-heading {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Subtle Financial Ledger Grid Pattern in Hero */
+        .hero-pattern {
+            background-image: radial-gradient(rgba(20, 184, 166, 0.14) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #0d9488;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 2px 6px rgba(13, 148, 136, 0.45);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        .dark input[type=range]::-webkit-slider-runnable-track {
+            background: #334155;
+        }
+
+        /* Offscreen A4 PDF Render Host */
+        #pdf-render-host {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            width: 794px;
+            background: #ffffff;
+            color: #0f172a;
+            z-index: -1;
+        }
+
+        /* A4 CV Document Typography & Layout */
+        .cv-sheet {
+            width: 794px;
+            background: #ffffff;
+            color: #1e293b;
+            padding: 34px 40px;
+            font-family: Tahoma, Arial, sans-serif;
+            line-height: 1.55;
+            box-sizing: border-box;
+        }
+        .cv-sheet[dir="ltr"] {
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.48;
+        }
+        .cv-sheet .cv-block {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .cv-sheet h1 {
+            font-family: inherit !important;
+            font-size: 24px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 4px 0;
+        }
+        .cv-sheet .cv-role {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0d9488;
+            margin: 0 0 8px 0;
+        }
+        .cv-sheet .cv-meta {
+            font-size: 11.5px;
+            color: #475569;
+            border-bottom: 2px solid #0f172a;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+        }
+        .cv-sheet h2 {
+            font-family: inherit !important;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0f172a;
+            background: #f1f5f9;
+            padding: 5px 10px;
+            border-radius: 4px;
+            border-right: 3.5px solid #0d9488;
+            margin: 14px 0 8px 0;
+        }
+        .cv-sheet[dir="ltr"] h2 {
+            border-right: none;
+            border-left: 3.5px solid #0d9488;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .cv-sheet p, .cv-sheet li {
+            font-size: 11.5px;
+            color: #334155;
+            margin: 0 0 4px 0;
+        }
+        .cv-sheet ul {
+            margin: 4px 0 10px 0;
+            padding-right: 18px;
+            padding-left: 0;
+        }
+        .cv-sheet[dir="ltr"] ul {
+            padding-right: 0;
+            padding-left: 18px;
+        }
+        .cv-sheet .job-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-weight: 700;
+            font-size: 12.5px;
+            color: #0f172a;
+            margin-top: 8px;
+        }
+        .cv-sheet .job-sub {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #0d9488;
+            margin-bottom: 3px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-navy-950 dark:text-slate-100 antialiased selection:bg-teal-500 selection:text-white">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-navy-900 text-white dark:bg-slate-100 dark:text-navy-900 shadow-xl border border-slate-700/40 text-xs sm:text-sm font-bold whitespace-nowrap">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400 dark:text-teal-600 shrink-0"></i>
+        <span id="toast-msg">تم التنفيذ بنجاح</span>
+    </div>
+
+    <!-- STICKY GLASSMORPHIC NAVBAR -->
+    <header class="sticky top-0 z-40 w-full bg-white/85 dark:bg-navy-900/85 backdrop-blur-lg border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand & SA Monogram -->
+            <a href="#top" class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-navy-900 via-slate-800 to-teal-700 dark:from-teal-500 dark:to-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shadow-md shrink-0">
+                    SA
+                </div>
+                <div class="truncate">
+                    <div class="font-heading font-extrabold text-sm sm:text-base text-navy-900 dark:text-white leading-tight" data-i18n="nav_name">سامي أحمد</div>
+                    <div class="text-xs font-bold text-teal-600 dark:text-teal-400" data-i18n="nav_role">محاسب عام</div>
+                </div>
+            </a>
+
+            <!-- Desktop Section Links -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-600 dark:text-slate-300">
+                <a href="#about" class="hover:text-teal-600 dark:hover:text-teal-400 transition-colors" data-i18n="nav_about">نبذة عني</a>
+                <a href="#analytics" class="hover:text-teal-600 dark:hover:text-teal-400 transition-colors" data-i18n="nav_dash">نماذج التحليل</a>
+                <a href="#skills" class="hover:text-teal-600 dark:hover:text-teal-400 transition-colors" data-i18n="nav_skills">المهارات والأنظمة</a>
+                <a href="#experience" class="hover:text-teal-600 dark:hover:text-teal-400 transition-colors" data-i18n="nav_exp">الخبرات</a>
+                <a href="#certifications" class="hover:text-teal-600 dark:hover:text-teal-400 transition-colors" data-i18n="nav_certs">الشهادات</a>
+                <a href="#contact" class="hover:text-teal-600 dark:hover:text-teal-400 transition-colors" data-i18n="nav_contact">التواصل</a>
+            </nav>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="lang-toggle" onclick="toggleLanguage()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                    EN
+                </button>
+                <button id="theme-toggle" onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" aria-label="Toggle Theme">
+                    <i data-lucide="moon" id="theme-icon-dark" class="w-4 h-4"></i>
+                    <i data-lucide="sun" id="theme-icon-light" class="w-4 h-4 hidden text-amber-400"></i>
+                </button>
+                <button onclick="downloadBothPDFs()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition-all">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline" data-i18n="btn_cv_short">تحميل CV</span>
+                    <span class="sm:hidden">PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION (ORIGINAL FIRST DESIGN AESTHETIC) -->
+    <section id="top" class="relative overflow-hidden bg-gradient-to-b from-slate-100 via-white to-slate-50 dark:from-navy-900 dark:via-navy-950 dark:to-navy-950 hero-pattern border-b border-slate-200/70 dark:border-slate-800/80">
+        <!-- Decorative Ambient Glows -->
+        <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-teal-500/10 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-blue-600/10 blur-3xl"></div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20 relative">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                <!-- Left/Right Intro Column (7 Cols) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/25 text-teal-800 dark:text-teal-300 text-xs sm:text-sm font-bold">
+                        <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+                        <span data-i18n="hero_badge">متاح للفرص الوظيفية • خميس مشيط، المملكة العربية السعودية</span>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-navy-900 dark:text-white tracking-tight" data-i18n="hero_name">
+                            سامي أحمد
+                        </h1>
+                        <p class="text-xl sm:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-emerald-600 dark:from-teal-400 dark:to-emerald-400" data-i18n="hero_title">
+                            محاسب عام
+                        </p>
+                    </div>
+
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl" data-i18n="hero_bio">
+                        محاسب عام بخبرة تتجاوز <bdi dir="ltr">5</bdi> سنوات في إدارة الدورة المحاسبية الكاملة، العمليات المالية، والرقابة على المخزون في قطاعات التصنيع والتجزئة والتجارة بالمملكة العربية السعودية. محاسب عام معتمد من <bdi dir="ltr">Oracle</bdi> مع إتقان أنظمة <bdi dir="ltr">SAP ERP</bdi> و <bdi dir="ltr">Oracle E-Business Suite 12</bdi> وإعداد القوائم المالية والامتثال لضريبة القيمة المضافة (<bdi dir="ltr">VAT</bdi>).
+                    </p>
+
+                    <!-- Primary Action Buttons + Official LinkedIn & WhatsApp Logos -->
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <button onclick="downloadBothPDFs()" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-navy-900 hover:bg-slate-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-sm font-bold shadow-lg shadow-navy-900/15 dark:shadow-teal-900/30 transition-all">
+                            <i data-lucide="file-down" class="w-4 h-4"></i>
+                            <span data-i18n="btn_download_both">تحميل السيرة الذاتية PDF (عربي + EN)</span>
+                        </button>
+
+                        <button onclick="openCVModal()" class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-white dark:bg-navy-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-sm font-bold shadow-sm transition-all">
+                            <i data-lucide="eye" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+                            <span data-i18n="btn_preview_cv">معاينة السيرة الذاتية</span>
+                        </button>
+
+                        <a href="https://wa.me/966508081559" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/30 text-[#128C7E] dark:text-[#25D366] text-sm font-bold transition-all">
+                            <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.59 5.96L0 24l6.3-1.65a11.87 11.87 0 0 0 5.77 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.43zM12.08 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.88-9.9 9.88zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+                            <span>WhatsApp</span>
+                        </a>
+
+                        <a href="https://www.linkedin.com/in/samy-ahmed-gomaa" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#0A66C2]/10 hover:bg-[#0A66C2]/20 border border-[#0A66C2]/30 text-[#0A66C2] dark:text-[#38bdf8] text-sm font-bold transition-all">
+                            <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                            <span>LinkedIn</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right/Left Glassmorphic Executive Summary Card (5 Cols) -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-3xl bg-white/90 dark:bg-navy-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 p-6 shadow-xl space-y-5">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                                    <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="card_status_lbl">الملف المهني المعتمد</div>
+                                    <div class="text-sm font-extrabold text-navy-900 dark:text-white" data-i18n="card_status_val">SAP ERP & Oracle EBS 12</div>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20" dir="ltr">VAT / ZATCA</span>
+                        </div>
+
+                        <!-- 4 KPI Highlights inside Hero Card -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/50">
+                                <div class="text-2xl sm:text-3xl font-black text-navy-900 dark:text-white" dir="ltr">+5</div>
+                                <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mt-1" data-i18n="kpi_1">سنوات خبرة مالية</div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/50">
+                                <div class="text-2xl sm:text-3xl font-black text-teal-600 dark:text-teal-400" dir="ltr">99%</div>
+                                <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mt-1" data-i18n="kpi_2">دقة تتبع المخزون</div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/50">
+                                <div class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400" dir="ltr">-25%</div>
+                                <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mt-1" data-i18n="kpi_3">تقليص الذمم المتأخرة</div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/50">
+                                <div class="text-2xl sm:text-3xl font-black text-amber-500" dir="ltr">+100</div>
+                                <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mt-1" data-i18n="kpi_4">فاتورة مستودعات شهرياً</div>
+                            </div>
+                        </div>
+
+                        <div class="pt-1 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+                                <span data-i18n="cnt_loc_val">خميس مشيط، المملكة العربية السعودية</span>
+                            </span>
+                            <span class="text-teal-600 dark:text-teal-400" dir="ltr">Oracle Certified</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-16 sm:space-y-20">
+
+        <!-- ABOUT & SAUDI COMPLIANCE SECTION -->
+        <section id="about" class="space-y-6">
+            <div class="space-y-1.5">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400" data-i18n="about_tag">الملف المهني</div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 dark:text-white" data-i18n="about_title">نبذة عني والامتثال للأنظمة السعودية</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-7 shadow-sm space-y-4">
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="about_p1">
+                        محاسب عام متمرس في العمليات المحاسبية المتكاملة وإدارة المخزون وسلاسل الإمداد داخل السوق السعودي عبر قطاعات التصنيع والمقاهي والتجزئة والمستودعات. أجمع بين الدقة المحاسبية في الأستاذ العام، المطابقات البنكية، وإقفال الحسابات الشهرية والسنوية، وبين التحليل المالي المتقدم باستخدام <bdi dir="ltr">Excel</bdi> وأنظمة <bdi dir="ltr">SAP ERP</bdi> و <bdi dir="ltr">Oracle E-Business Suite 12</bdi>.
+                    </p>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="about_p2">
+                        ساهمت في خفض الذمم المدينة المتأخرة بنسبة <bdi dir="ltr">25%</bdi> في مجموعة القفاري عبر إعادة تنظيم التحصيل ومطابقة كشوف العملاء، كما حققت دقة تتبع للمخزون بنسبة <bdi dir="ltr">99%</bdi> في شركة الامتياز الفريد (بارنز) من خلال الجرد الدوري وتطبيق نقاط إعادة الطلب.
+                    </p>
+                </div>
+
+                <!-- Saudi Market Compliance Card -->
+                <div class="lg:col-span-5 rounded-3xl bg-gradient-to-br from-navy-900 to-slate-800 text-white p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-4">
+                    <div class="flex items-center gap-2.5 text-teal-400 font-extrabold text-sm">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        <span data-i18n="saudi_reg_title">الامتثال للأنظمة المالية في السعودية</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                        <div class="p-3 rounded-xl bg-white/10 border border-white/10 text-xs sm:text-sm font-bold flex items-center gap-2.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400 shrink-0"></i>
+                            <span data-i18n="tag_vat">إعداد وتقديم إقرارات ضريبة القيمة المضافة (VAT)</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-white/10 border border-white/10 text-xs sm:text-sm font-bold flex items-center gap-2.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400 shrink-0"></i>
+                            <span data-i18n="tag_zatca">متطلبات الفوترة الإلكترونية (ZATCA / فاتورة)</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-white/10 border border-white/10 text-xs sm:text-sm font-bold flex items-center gap-2.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400 shrink-0"></i>
+                            <span data-i18n="tag_payroll">مسيرات الرواتب وحماية الأجور (WPS)</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-white/10 border border-white/10 text-xs sm:text-sm font-bold flex items-center gap-2.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400 shrink-0"></i>
+                            <span data-i18n="tag_close">الإقفال الشهري والمطابقات البنكية والعهد</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INTERACTIVE FINANCIAL DASHBOARDS SECTION -->
+        <section id="analytics" class="space-y-6">
+            <div class="space-y-1.5">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400" data-i18n="dash_tag">نماذج أعمال تفاعلية</div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 dark:text-white" data-i18n="dash_title">مؤشرات الأداء والرقابة المالية</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Case Study 1: AR Aging Chart -->
+                <div class="rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-lg text-navy-900 dark:text-white" data-i18n="ar_title">تحليل أعمار الديون (مجموعة القفاري)</h3>
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" dir="ltr">-25% Overdue</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="ar_desc">
+                            أثر تطبيق جدول المتابعة المنتظم للتحصيل ومطابقة كشوف العملاء شهرياً على تقليص الذمم المدينة المتأخرة وزيادة السيولة النقدية.
+                        </p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                            <div class="flex justify-between text-xs sm:text-sm font-bold mb-2">
+                                <span class="text-slate-700 dark:text-slate-300" data-i18n="ar_before">قبل إعادة هيكلة التحصيل</span>
+                                <span class="text-rose-600 dark:text-rose-400" dir="ltr">36% Overdue</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-rose-500 rounded-full" style="width: 72%"></div>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                            <div class="flex justify-between text-xs sm:text-sm font-bold mb-2">
+                                <span class="text-slate-700 dark:text-slate-300" data-i18n="ar_after">بعد تطبيق المتابعة المنتظمة</span>
+                                <span class="text-teal-600 dark:text-teal-400" dir="ltr">11% Overdue</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-teal-500 rounded-full" style="width: 22%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 2: Interactive Reorder Point Simulator -->
+                <div class="rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-lg text-navy-900 dark:text-white" data-i18n="inv_title">محاكي نقطة إعادة الطلب (بارنز)</h3>
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300" dir="ltr">99% Accuracy</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400" data-i18n="inv_desc">
+                            حرّك المؤشرات لحساب مخزون الأمان ونقطة إعادة الطلب تلقائياً لمنع نفاد المخزون أو التكدس:
+                        </p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs sm:text-sm font-bold mb-1.5">
+                                <span data-i18n="inv_usage_lbl">متوسط الاستهلاك اليومي (وحدة)</span>
+                                <span id="usage-val" class="text-teal-600 dark:text-teal-400" dir="ltr">120</span>
+                            </div>
+                            <input type="range" id="usage-slider" min="20" max="500" step="10" value="120" oninput="updateReorderCalc()" class="w-full">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs sm:text-sm font-bold mb-1.5">
+                                <span data-i18n="inv_lead_lbl">فترة التوريد (أيام)</span>
+                                <span id="lead-val" class="text-teal-600 dark:text-teal-400" dir="ltr">5</span>
+                            </div>
+                            <input type="range" id="lead-slider" min="1" max="20" step="1" value="5" oninput="updateReorderCalc()" class="w-full">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 text-center">
+                                <div class="text-xs text-slate-500 dark:text-slate-400" data-i18n="inv_safety">مخزون الأمان (25%)</div>
+                                <div id="safety-out" class="text-lg font-extrabold text-navy-900 dark:text-white mt-0.5" dir="ltr">150</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-center border border-teal-200/70 dark:border-teal-800/60">
+                                <div class="text-xs text-teal-800 dark:text-teal-300 font-bold" data-i18n="inv_rop">نقطة إعادة الطلب</div>
+                                <div id="rop-out" class="text-lg font-extrabold text-teal-700 dark:text-teal-400 mt-0.5" dir="ltr">750</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INTERACTIVE FILTERABLE SKILLS SECTION (FROM ORIGINAL DESIGN) -->
+        <section id="skills" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div class="space-y-1.5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400" data-i18n="sk_tag">الكفاءات المهنية</div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 dark:text-white" data-i18n="sk_title">المهارات المحاسبية والأنظمة</h2>
+                </div>
+
+                <!-- Interactive Filter Buttons -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterSkills('all')" id="filter-all" class="skill-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-navy-900 text-white dark:bg-teal-600 transition-all" data-i18n="flt_all">الكل</button>
+                    <button onclick="filterSkills('accounting')" id="filter-accounting" class="skill-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white dark:bg-navy-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-teal-500 transition-all" data-i18n="flt_acc">المحاسبة المالية</button>
+                    <button onclick="filterSkills('inventory')" id="filter-inventory" class="skill-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white dark:bg-navy-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-teal-500 transition-all" data-i18n="flt_inv">المخزون وسلاسل الإمداد</button>
+                    <button onclick="filterSkills('systems')" id="filter-systems" class="skill-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white dark:bg-navy-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-teal-500 transition-all" data-i18n="flt_sys">الأنظمة وتحليل البيانات</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="skills-grid">
+                <div data-cat="accounting" class="skill-card rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm hover:border-teal-500/60 transition-all space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-base sm:text-lg text-navy-900 dark:text-white" data-i18n="s1_t">الأستاذ العام والقوائم المالية</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="s1_d">إعداد قيود اليومية، ميزان المراجعة، الإقفال الشهري والسنوي، والقوائم المالية وفق المعايير المحاسبية.</p>
+                </div>
+
+                <div data-cat="accounting" class="skill-card rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm hover:border-teal-500/60 transition-all space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                        <i data-lucide="landmark" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-base sm:text-lg text-navy-900 dark:text-white" data-i18n="s2_t">الذمم المدينة والدائنة والبنوك</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="s2_d">إدارة حسابات العملاء والموردين، تقارير أعمار الديون، المطابقات البنكية اليومية، والعهد النقدية.</p>
+                </div>
+
+                <div data-cat="inventory" class="skill-card rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm hover:border-teal-500/60 transition-all space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                        <i data-lucide="boxes" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-base sm:text-lg text-navy-900 dark:text-white" data-i18n="s3_t">الرقابة على المخزون والجرد</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="s3_d">الجرد الدوري والسنوي، تقييم المخزون بطريقة FIFO، تتبع تواريخ الصلاحية، وتحليل الفروقات المخزنية.</p>
+                </div>
+
+                <div data-cat="inventory" class="skill-card rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm hover:border-teal-500/60 transition-all space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                        <i data-lucide="truck" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-base sm:text-lg text-navy-900 dark:text-white" data-i18n="s4_t">المشتريات وسلاسل الإمداد</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="s4_d">إصدار أوامر الشراء، تقييم عروض أسعار الموردين والتفاوض، والتخطيط لنقاط إعادة الطلب.</p>
+                </div>
+
+                <div data-cat="systems" class="skill-card rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm hover:border-teal-500/60 transition-all space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                        <i data-lucide="cpu" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-base sm:text-lg text-navy-900 dark:text-white" dir="ltr">SAP ERP & Oracle EBS 12</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="s5_d">محاسب عام معتمد في Oracle General Ledger وخبرة عملية متقدمة في التشغيل اليومي لنظام SAP ERP.</p>
+                </div>
+
+                <div data-cat="systems" class="skill-card rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm hover:border-teal-500/60 transition-all space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                        <i data-lucide="table" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-base sm:text-lg text-navy-900 dark:text-white" data-i18n="s6_t">Excel المتقدم وتحليل البيانات</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="s6_d">بناء النماذج المالية والجداول المحورية (Pivot Tables) ودوال التحليل المالي (VLOOKUP / XLOOKUP).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- WORK EXPERIENCE TIMELINE SECTION -->
+        <section id="experience" class="space-y-6">
+            <div class="space-y-1.5">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400" data-i18n="exp_tag">المسيرة المهنية</div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 dark:text-white" data-i18n="exp_title">الخبرات العملية</h2>
+            </div>
+
+            <div class="space-y-5">
+                <!-- Job 1 -->
+                <article class="rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-navy-900 dark:text-white" data-i18n="exp1_role">محاسب عام</h3>
+                            <p class="text-sm font-bold text-teal-600 dark:text-teal-400" data-i18n="exp1_comp">مصنع أكفا للصناعة | المملكة العربية السعودية</p>
+                        </div>
+                        <span class="self-start sm:self-center px-3.5 py-1 rounded-full text-xs font-bold bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 border border-teal-200/60 dark:border-teal-800/60" data-i18n="exp1_date">أبريل 2026 - حتى الآن</span>
+                    </div>
+                    <ul class="mt-4 space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 list-disc list-inside leading-relaxed">
+                        <li data-i18n="exp1_b1">تسجيل القيود اليومية والسندات وضمان دقة حسابات الأستاذ العام (General Ledger).</li>
+                        <li data-i18n="exp1_b2">إدارة الذمم المدينة (AR) والذمم الدائنة (AP) ومطابقة أرصدة العملاء والموردين لضمان انسيابية التدفقات النقدية.</li>
+                        <li data-i18n="exp1_b3">إعداد مسيرات الرواتب الشهرية ومراقبة وتسوية العهد النقدية والسلف ومصروفات الموظفين.</li>
+                        <li data-i18n="exp1_b4">إجراء المطابقات البنكية اليومية، مراجعة فواتير المبيعات والمشتريات، وإعداد وتقديم إقرارات ضريبة القيمة المضافة (VAT).</li>
+                    </ul>
+                </article>
+
+                <!-- Job 2 -->
+                <article class="rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-navy-900 dark:text-white" data-i18n="exp2_role">محاسب</h3>
+                            <p class="text-sm font-bold text-teal-600 dark:text-teal-400" data-i18n="exp2_comp">شركة الامتياز الفريد للتجارة (بارنز) | حائل، السعودية</p>
+                        </div>
+                        <span class="self-start sm:self-center px-3.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300" data-i18n="exp2_date">نوفمبر 2024 - نوفمبر 2025</span>
+                    </div>
+                    <ul class="mt-4 space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 list-disc list-inside leading-relaxed">
+                        <li data-i18n="exp2_b1">مراقبة مستويات المخزون اليومية وتحقيق دقة تتبع بلغت 99% عبر الفروع والمستودعات.</li>
+                        <li data-i18n="exp2_b2">إعداد تقارير المخزون الأسبوعية والشهرية مع تحليل الاتجاهات وتوصيات إعادة الطلب وتنفيذ الجرد الفعلي الدوري والسنوي.</li>
+                        <li data-i18n="exp2_b3">مراقبة تواريخ الصلاحية لتقليل الهدر، إدارة العهد النقدية، والتفاوض على عروض أسعار الموردين لتحقيق وفورات مالية.</li>
+                    </ul>
+                </article>
+
+                <!-- Job 3 -->
+                <article class="rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-navy-900 dark:text-white" data-i18n="exp3_role">محاسب</h3>
+                            <p class="text-sm font-bold text-teal-600 dark:text-teal-400" data-i18n="exp3_comp">مجموعة القفاري | الرياض، السعودية</p>
+                        </div>
+                        <span class="self-start sm:self-center px-3.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300" data-i18n="exp3_date">ديسمبر 2020 - نوفمبر 2024</span>
+                    </div>
+                    <ul class="mt-4 space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 list-disc list-inside leading-relaxed">
+                        <li data-i18n="exp3_b1">معالجة أكثر من 100 فاتورة شهرياً لمبيعات المستودعات وتقليص الذمم المدينة المتأخرة بنسبة 25% عبر المتابعة المنتظمة للتحصيل.</li>
+                        <li data-i18n="exp3_b2">إدخال سندات القبض في نظام SAP ERP مع التحقق من التسلسل، وإجراء المطابقات اليومية لصناديق المعارض والإيداعات البنكية.</li>
+                        <li data-i18n="exp3_b3">المشاركة في جرد المعارض والمستودعات وتنسيق أوامر الشراء والتحويلات المخزنية بين المستودعات والإدارة المالية.</li>
+                    </ul>
+                </article>
+
+                <!-- Job 4 -->
+                <article class="rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-navy-900 dark:text-white" data-i18n="exp4_role">محاسب عام</h3>
+                            <p class="text-sm font-bold text-teal-600 dark:text-teal-400" data-i18n="exp4_comp">شركة أسس التقدم للتجارة | المملكة العربية السعودية</p>
+                        </div>
+                        <span class="self-start sm:self-center px-3.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300" data-i18n="exp4_date">يوليو 2020 - ديسمبر 2020</span>
+                    </div>
+                    <ul class="mt-4 space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 list-disc list-inside leading-relaxed">
+                        <li data-i18n="exp4_b1">إدارة الأستاذ العام والذمم المدينة والدائنة وإعداد القوائم المالية المتوافقة مع المعايير المحاسبية.</li>
+                        <li data-i18n="exp4_b2">إدارة محاسبة المخزون والتسويات وتطبيق ضوابط الرقابة الداخلية لضمان سلامة البيانات المالية.</li>
+                    </ul>
+                </article>
+
+                <!-- Jobs 5 & 6 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <article class="rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <h3 class="text-base font-extrabold text-navy-900 dark:text-white" data-i18n="exp5_role">محاسب</h3>
+                            <span class="text-xs font-bold text-slate-500" dir="ltr">Dec 2016 - Mar 2017</span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-bold text-teal-600 dark:text-teal-400 mb-2" data-i18n="exp5_comp">صيدلية حسن ناصر | المنصورة، مصر</p>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="exp5_b1">تسجيل ومراجعة الفواتير، إدارة ومراقبة مخزون الأدوية، وتنسيق طلبيات الموردين.</p>
+                    </article>
+
+                    <article class="rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <h3 class="text-base font-extrabold text-navy-900 dark:text-white" data-i18n="exp6_role">محاسب مالي</h3>
+                            <span class="text-xs font-bold text-slate-500" dir="ltr">Aug 2015 - Oct 2015</span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-bold text-teal-600 dark:text-teal-400 mb-2" data-i18n="exp6_comp">شركة بيزنس كومباك | القاهرة، مصر</p>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="exp6_b1">حفظ السجلات المحاسبية بدقة 100%، إجراء التسويات البنكية الشهرية، ومعالجة الذمم والمساعدة في الإقرارات الضريبية.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- CERTIFICATIONS & EDUCATION SECTION -->
+        <section id="certifications" class="space-y-6">
+            <div class="space-y-1.5">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400" data-i18n="cert_tag">الاعتمادات المهنية والأكاديمية</div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 dark:text-white" data-i18n="cert_title">الشهادات المعتمدة والمؤهل العلمي</h2>
+            </div>
+
+            <!-- Featured Oracle Certification -->
+            <div class="rounded-3xl bg-gradient-to-br from-navy-900 via-slate-800 to-navy-950 text-white p-6 sm:p-7 shadow-md border border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-2">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/30" data-i18n="oracle_badge">شهادة Oracle المعتمدة</span>
+                    <h3 class="text-base sm:text-lg font-bold text-white leading-snug" dir="ltr">
+                        Oracle E-Business Suite 12 Financial Management Certified Implementation Specialist: Oracle General Ledger
+                    </h3>
+                    <p class="text-xs text-slate-300" dir="ltr">Oracle Corporation • Enterprise Resource Planning</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 self-start sm:self-center">
+                    <i data-lucide="award" class="w-6 h-6 text-amber-400"></i>
+                </div>
+            </div>
+
+            <!-- 11 Linked Certificates Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="cert-grid"></div>
+
+            <!-- Academic Degree -->
+            <div class="rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-extrabold text-teal-600 dark:text-teal-400" data-i18n="edu_tag">المؤهل الجامعي</div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-navy-900 dark:text-white mt-0.5" data-i18n="edu_deg">بكالوريوس التجارة (BCom) - قسم المحاسبة والتمويل</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400" data-i18n="edu_uni">معهد مصر العالي للهندسة والتكنولوجيا | مصر</p>
+                    </div>
+                </div>
+                <span class="self-start sm:self-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300" dir="ltr">2012 - 2016</span>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="space-y-6">
+            <div class="space-y-1.5">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400" data-i18n="cnt_tag">تواصل معي</div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 dark:text-white" data-i18n="cnt_title">بيانات التواصل المباشر</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Phone & WhatsApp -->
+                <div class="p-5 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="cnt_phone_lbl">الجوال / واتساب</div>
+                        <div class="text-sm sm:text-base font-extrabold text-navy-900 dark:text-white mt-1" dir="ltr">+966 50 808 1559</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="copyText('+966508081559')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-teal-600 transition-colors" title="Copy Phone">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                        <a href="https://wa.me/966508081559" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-xl bg-[#25D366] text-white hover:opacity-90 transition-opacity shadow-sm" title="WhatsApp">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.59 5.96L0 24l6.3-1.65a11.87 11.87 0 0 0 5.77 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.43zM12.08 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.88-9.9 9.88zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="p-5 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="cnt_email_lbl">البريد الإلكتروني</div>
+                        <div class="text-sm sm:text-base font-extrabold text-navy-900 dark:text-white mt-1 truncate" dir="ltr">samy.a.elbialy@gmail.com</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="copyText('samy.a.elbialy@gmail.com')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-teal-600 transition-colors" title="Copy Email">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                        <a href="mailto:samy.a.elbialy@gmail.com" class="p-2.5 rounded-xl bg-navy-900 dark:bg-teal-600 text-white hover:opacity-90 transition-opacity shadow-sm" title="Send Email">
+                            <i data-lucide="mail" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- LinkedIn -->
+                <a href="https://www.linkedin.com/in/samy-ahmed-gomaa" target="_blank" rel="noopener noreferrer" class="p-5 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 hover:border-[#0A66C2] flex items-center justify-between gap-3 shadow-sm transition-all">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-500 dark:text-slate-400">LinkedIn Profile</div>
+                        <div class="text-sm sm:text-base font-extrabold text-[#0A66C2] dark:text-[#38bdf8] mt-1 truncate" dir="ltr">linkedin.com/in/samy-ahmed-gomaa</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-[#0A66C2] text-white shrink-0 shadow-sm">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                    </div>
+                </a>
+
+                <!-- Location -->
+                <div class="p-5 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm">
+                    <div>
+                        <div class="text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="cnt_loc_lbl">الموقع الحالي</div>
+                        <div class="text-sm sm:text-base font-extrabold text-navy-900 dark:text-white mt-1" data-i18n="cnt_loc_val">خميس مشيط، المملكة العربية السعودية</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 shrink-0">
+                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-200/80 dark:border-slate-800 py-6 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span data-i18n="footer_copy">© 2026 سامي أحمد — محاسب عام. جميع الحقوق محفوظة.</span>
+            <div class="flex items-center gap-4">
+                <a href="https://wa.me/966508081559" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-[#25D366] font-bold">
+                    <svg class="w-4 h-4 fill-current text-[#25D366]" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.59 5.96L0 24l6.3-1.65a11.87 11.87 0 0 0 5.77 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.43zM12.08 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.88-9.9 9.88zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+                    <span>WhatsApp</span>
+                </a>
+                <a href="https://www.linkedin.com/in/samy-ahmed-gomaa" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-[#0A66C2] font-bold">
+                    <svg class="w-4 h-4 fill-current text-[#0A66C2]" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                    <span>LinkedIn</span>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- RESPONSIVE A4 CV PREVIEW MODAL -->
+    <div id="cv-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+        <div class="bg-white dark:bg-navy-900 w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-navy-950">
+                <div class="flex items-center gap-1.5">
+                    <button id="tab-cv-ar" onclick="switchCVTab('ar')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-teal-600 text-white">السيرة الذاتية (عربي)</button>
+                    <button id="tab-cv-en" onclick="switchCVTab('en')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">English CV</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="downloadSinglePDF(activeCVTab)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-900 dark:bg-teal-600 text-white text-xs font-bold hover:opacity-90">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span data-i18n="modal_dl_one">تحميل هذه النسخة PDF</span>
+                    </button>
+                    <button onclick="closeCVModal()" class="p-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-rose-500 hover:text-white transition-colors" aria-label="Close">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="cv-modal-scroll" class="flex-1 overflow-auto bg-slate-200/80 dark:bg-slate-950 p-3 sm:p-6 flex justify-center">
+                <div id="cv-scale-wrapper" class="origin-top transition-transform">
+                    <div id="cv-preview-canvas" class="shadow-xl rounded-sm overflow-hidden"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Offscreen Container for Exact 794px A4 PDF Export -->
+    <div id="pdf-render-host"></div>
+
+    <script>
+        let currentLang = 'ar';
+        let activeCVTab = 'ar';
+
+        const i18n = {
+            ar: {
+                nav_name: "سامي أحمد",
+                nav_role: "محاسب عام",
+                nav_about: "نبذة عني",
+                nav_dash: "نماذج التحليل",
+                nav_skills: "المهارات والأنظمة",
+                nav_exp: "الخبرات",
+                nav_certs: "الشهادات",
+                nav_contact: "التواصل",
+                btn_cv_short: "تحميل CV",
+                hero_badge: "متاح للفرص الوظيفية • خميس مشيط، المملكة العربية السعودية",
+                hero_name: "سامي أحمد",
+                hero_title: "محاسب عام",
+                hero_bio: 'محاسب عام بخبرة تتجاوز <bdi dir="ltr">5</bdi> سنوات في إدارة الدورة المحاسبية الكاملة، العمليات المالية، والرقابة على المخزون في قطاعات التصنيع والتجزئة والتجارة بالمملكة العربية السعودية. محاسب عام معتمد من <bdi dir="ltr">Oracle</bdi> مع إتقان أنظمة <bdi dir="ltr">SAP ERP</bdi> و <bdi dir="ltr">Oracle E-Business Suite 12</bdi> وإعداد القوائم المالية والامتثال لضريبة القيمة المضافة (<bdi dir="ltr">VAT</bdi>).',
+                btn_download_both: "تحميل السيرة الذاتية PDF (عربي + EN)",
+                btn_preview_cv: "معاينة السيرة الذاتية",
+                card_status_lbl: "الملف المهني المعتمد",
+                card_status_val: "SAP ERP & Oracle EBS 12",
+                kpi_1: "سنوات خبرة مالية",
+                kpi_2: "دقة تتبع المخزون",
+                kpi_3: "تقليص الذمم المتأخرة",
+                kpi_4: "فاتورة مستودعات شهرياً",
+                about_tag: "الملف المهني",
+                about_title: "نبذة عني والامتثال للأنظمة السعودية",
+                about_p1: 'محاسب عام متمرس في العمليات المحاسبية المتكاملة وإدارة المخزون وسلاسل الإمداد داخل السوق السعودي عبر قطاعات التصنيع والمقاهي والتجزئة والمستودعات. أجمع بين الدقة المحاسبية في الأستاذ العام، المطابقات البنكية، وإقفال الحسابات الشهرية والسنوية، وبين التحليل المالي المتقدم باستخدام <bdi dir="ltr">Excel</bdi> وأنظمة <bdi dir="ltr">SAP ERP</bdi> و <bdi dir="ltr">Oracle E-Business Suite 12</bdi>.',
+                about_p2: 'ساهمت في خفض الذمم المدينة المتأخرة بنسبة <bdi dir="ltr">25%</bdi> في مجموعة القفاري عبر إعادة تنظيم التحصيل ومطابقة كشوف العملاء، كما حققت دقة تتبع للمخزون بنسبة <bdi dir="ltr">99%</bdi> في شركة الامتياز الفريد (بارنز) من خلال الجرد الدوري وتطبيق نقاط إعادة الطلب.',
+                saudi_reg_title: "الامتثال للأنظمة المالية في السعودية",
+                tag_vat: "إعداد وتقديم إقرارات ضريبة القيمة المضافة (VAT)",
+                tag_zatca: "متطلبات الفوترة الإلكترونية (ZATCA / فاتورة)",
+                tag_payroll: "مسيرات الرواتب وحماية الأجور (WPS)",
+                tag_close: "الإقفال الشهري والمطابقات البنكية والعهد",
+                dash_tag: "نماذج أعمال تفاعلية",
+                dash_title: "مؤشرات الأداء والرقابة المالية",
+                ar_title: "تحليل أعمار الديون (مجموعة القفاري)",
+                ar_desc: "أثر تطبيق جدول المتابعة المنتظم للتحصيل ومطابقة كشوف العملاء شهرياً على تقليص الذمم المدينة المتأخرة وزيادة السيولة النقدية.",
+                ar_before: "قبل إعادة هيكلة التحصيل",
+                ar_after: "بعد تطبيق المتابعة المنتظمة",
+                inv_title: "محاكي نقطة إعادة الطلب (بارنز)",
+                inv_desc: "حرّك المؤشرات لحساب مخزون الأمان ونقطة إعادة الطلب تلقائياً لمنع نفاد المخزون أو التكدس:",
+                inv_usage_lbl: "متوسط الاستهلاك اليومي (وحدة)",
+                inv_lead_lbl: "فترة التوريد (أيام)",
+                inv_safety: "مخزون الأمان (25%)",
+                inv_rop: "نقطة إعادة الطلب",
+                sk_tag: "الكفاءات المهنية",
+                sk_title: "المهارات المحاسبية والأنظمة",
+                flt_all: "الكل",
+                flt_acc: "المحاسبة المالية",
+                flt_inv: "المخزون وسلاسل الإمداد",
+                flt_sys: "الأنظمة وتحليل البيانات",
+                s1_t: "الأستاذ العام والقوائم المالية",
+                s1_d: "إعداد قيود اليومية، ميزان المراجعة، الإقفال الشهري والسنوي، والقوائم المالية وفق المعايير المحاسبية.",
+                s2_t: "الذمم المدينة والدائنة والبنوك",
+                s2_d: "إدارة حسابات العملاء والموردين، تقارير أعمار الديون، المطابقات البنكية اليومية، والعهد النقدية.",
+                s3_t: "الرقابة على المخزون والجرد",
+                s3_d: "الجرد الدوري والسنوي، تقييم المخزون بطريقة FIFO، تتبع تواريخ الصلاحية، وتحليل الفروقات المخزنية.",
+                s4_t: "المشتريات وسلاسل الإمداد",
+                s4_d: "إصدار أوامر الشراء، تقييم عروض أسعار الموردين والتفاوض، والتخطيط لنقاط إعادة الطلب.",
+                s5_d: "محاسب عام معتمد في Oracle General Ledger وخبرة عملية متقدمة في التشغيل اليومي لنظام SAP ERP.",
+                s6_t: "Excel المتقدم وتحليل البيانات",
+                s6_d: "بناء النماذج المالية والجداول المحورية (Pivot Tables) ودوال التحليل المالي (VLOOKUP / XLOOKUP).",
+                exp_tag: "المسيرة المهنية",
+                exp_title: "الخبرات العملية",
+                exp1_role: "محاسب عام",
+                exp1_comp: "مصنع أكفا للصناعة | المملكة العربية السعودية",
+                exp1_date: "أبريل 2026 - حتى الآن",
+                exp1_b1: "تسجيل القيود اليومية والسندات وضمان دقة حسابات الأستاذ العام (General Ledger).",
+                exp1_b2: "إدارة الذمم المدينة (AR) والذمم الدائنة (AP) ومطابقة أرصدة العملاء والموردين لضمان انسيابية التدفقات النقدية.",
+                exp1_b3: "إعداد مسيرات الرواتب الشهرية ومراقبة وتسوية العهد النقدية والسلف ومصروفات الموظفين.",
+                exp1_b4: "إجراء المطابقات البنكية اليومية، مراجعة فواتير المبيعات والمشتريات، وإعداد وتقديم إقرارات ضريبة القيمة المضافة (VAT).",
+                exp2_role: "محاسب",
+                exp2_comp: "شركة الامتياز الفريد للتجارة (بارنز) | حائل، السعودية",
+                exp2_date: "نوفمبر 2024 - نوفمبر 2025",
+                exp2_b1: "مراقبة مستويات المخزون اليومية وتحقيق دقة تتبع بلغت 99% عبر الفروع والمستودعات.",
+                exp2_b2: "إعداد تقارير المخزون الأسبوعية والشهرية مع تحليل الاتجاهات وتوصيات إعادة الطلب وتنفيذ الجرد الفعلي الدوري والسنوي.",
+                exp2_b3: "مراقبة تواريخ الصلاحية لتقليل الهدر، إدارة العهد النقدية، والتفاوض على عروض أسعار الموردين لتحقيق وفورات مالية.",
+                exp3_role: "محاسب",
+                exp3_comp: "مجموعة القفاري | الرياض، السعودية",
+                exp3_date: "ديسمبر 2020 - نوفمبر 2024",
+                exp3_b1: "معالجة أكثر من 100 فاتورة شهرياً لمبيعات المستودعات وتقليص الذمم المدينة المتأخرة بنسبة 25% عبر المتابعة المنتظمة للتحصيل.",
+                exp3_b2: "إدخال سندات القبض في نظام SAP ERP مع التحقق من التسلسل، وإجراء المطابقات اليومية لصناديق المعارض والإيداعات البنكية.",
+                exp3_b3: "المشاركة في جرد المعارض والمستودعات وتنسيق أوامر الشراء والتحويلات المخزنية بين المستودعات والإدارة المالية.",
+                exp4_role: "محاسب عام",
+                exp4_comp: "شركة أسس التقدم للتجارة | المملكة العربية السعودية",
+                exp4_date: "يوليو 2020 - ديسمبر 2020",
+                exp4_b1: "إدارة الأستاذ العام والذمم المدينة والدائنة وإعداد القوائم المالية المتوافقة مع المعايير المحاسبية.",
+                exp4_b2: "إدارة محاسبة المخزون والتسويات وتطبيق ضوابط الرقابة الداخلية لضمان سلامة البيانات المالية.",
+                exp5_role: "محاسب",
+                exp5_comp: "صيدلية حسن ناصر | المنصورة، مصر",
+                exp5_b1: "تسجيل ومراجعة الفواتير، إدارة ومراقبة مخزون الأدوية، وتنسيق طلبيات الموردين.",
+                exp6_role: "محاسب مالي",
+                exp6_comp: "شركة بيزنس كومباك | القاهرة، مصر",
+                exp6_b1: "حفظ السجلات المحاسبية بدقة 100%، إجراء التسويات البنكية الشهرية، ومعالجة الذمم والمساعدة في الإقرارات الضريبية.",
+                cert_tag: "الاعتمادات المهنية والأكاديمية",
+                cert_title: "الشهادات المعتمدة والمؤهل العلمي",
+                oracle_badge: "شهادة Oracle المعتمدة",
+                verify_lbl: "تحقق",
+                edu_tag: "المؤهل الجامعي",
+                edu_deg: "بكالوريوس التجارة (BCom) - قسم المحاسبة والتمويل",
+                edu_uni: "معهد مصر العالي للهندسة والتكنولوجيا | مصر",
+                cnt_tag: "تواصل معي",
+                cnt_title: "بيانات التواصل المباشر",
+                cnt_phone_lbl: "الجوال / واتساب",
+                cnt_email_lbl: "البريد الإلكتروني",
+                cnt_loc_lbl: "الموقع الحالي",
+                cnt_loc_val: "خميس مشيط، المملكة العربية السعودية",
+                footer_copy: "© 2026 سامي أحمد — محاسب عام. جميع الحقوق محفوظة.",
+                modal_dl_one: "تحميل هذه النسخة PDF"
+            },
+            en: {
+                nav_name: "Samy Ahmed",
+                nav_role: "General Accountant",
+                nav_about: "About",
+                nav_dash: "Case Studies",
+                nav_skills: "Skills & ERP",
+                nav_exp: "Experience",
+                nav_certs: "Certifications",
+                nav_contact: "Contact",
+                btn_cv_short: "Download CV",
+                hero_badge: "Open to Opportunities • Khamis Mushait, Saudi Arabia",
+                hero_name: "Samy Ahmed",
+                hero_title: "General Accountant",
+                hero_bio: "General Accountant with 5+ years of experience in full-cycle accounting, financial operations, and inventory management across manufacturing, retail, and trading sectors in Saudi Arabia. Oracle Certified General Accountant with hands-on expertise in SAP ERP, Oracle E-Business Suite 12, financial statements, and ZATCA VAT compliance.",
+                btn_download_both: "Download PDF CV (EN + AR)",
+                btn_preview_cv: "Preview A4 CV",
+                card_status_lbl: "Verified ERP Stack",
+                card_status_val: "SAP ERP & Oracle EBS 12",
+                kpi_1: "Years Financial Experience",
+                kpi_2: "Inventory Accuracy",
+                kpi_3: "Overdue AR Reduced",
+                kpi_4: "Monthly Warehouse Invoices",
+                about_tag: "Professional Profile",
+                about_title: "About Me & Saudi Regulatory Compliance",
+                about_p1: "Experienced General Accountant specializing in end-to-end accounting operations, inventory control, and supply chain finance in the Saudi market across manufacturing, retail, and warehouse sectors. Combining General Ledger precision, bank reconciliations, and month-end closing with advanced Excel modeling, SAP ERP, and Oracle E-Business Suite 12.",
+                about_p2: "Reduced overdue accounts receivable by 25% at Alkaffary Group through structured collection follow-ups and customer reconciliations, and achieved 99% inventory tracking accuracy at Unique Franchise Trading Company (Barn's) via cycle counts and reorder point modeling.",
+                saudi_reg_title: "Saudi Market Regulatory & Tax Compliance",
+                tag_vat: "Value Added Tax (VAT) Returns & Filing",
+                tag_zatca: "ZATCA E-Invoicing Compliance (Fatoora)",
+                tag_payroll: "Monthly Payroll & Wage Protection (WPS)",
+                tag_close: "Month-End Close, Bank Reconciliations & Petty Cash",
+                dash_tag: "Interactive Case Studies",
+                dash_title: "Financial Control & Performance Metrics",
+                ar_title: "AR Aging Reduction (Alkaffary Group)",
+                ar_desc: "Impact of systematic collection follow-ups and monthly customer reconciliations on reducing overdue receivables and improving liquidity.",
+                ar_before: "Before Collection Restructuring",
+                ar_after: "After Systematic Follow-Up",
+                inv_title: "Reorder Point Simulator (Barn's)",
+                inv_desc: "Adjust sliders to dynamically calculate Safety Stock and Reorder Point to prevent stockouts or overstocking:",
+                inv_usage_lbl: "Average Daily Usage (Units)",
+                inv_lead_lbl: "Supplier Lead Time (Days)",
+                inv_safety: "Safety Stock (25%)",
+                inv_rop: "Reorder Point",
+                sk_tag: "Core Competencies",
+                sk_title: "Accounting & ERP Skills",
+                flt_all: "All",
+                flt_acc: "Financial Accounting",
+                flt_inv: "Inventory & Supply Chain",
+                flt_sys: "Systems & Data Analysis",
+                s1_t: "General Ledger & Financial Statements",
+                s1_d: "Journal entries, trial balance, month-end and year-end close, and compliant financial reporting.",
+                s2_t: "AP / AR & Bank Reconciliations",
+                s2_d: "Customer and vendor reconciliations, aging reports, daily bank reconciliations, and petty cash control.",
+                s3_t: "Inventory Control & Physical Counts",
+                s3_d: "Cycle and annual counts, FIFO valuation, expiry date tracking, and variance reconciliation.",
+                s4_t: "Procurement & Supply Chain",
+                s4_d: "Purchase order processing, supplier quotation evaluation, and reorder point planning.",
+                s5_d: "Oracle Certified General Accountant in General Ledger with extensive daily operations in SAP ERP.",
+                s6_t: "Advanced Excel & Data Analysis",
+                s6_d: "Financial modeling, Pivot Tables, and advanced lookup/analytical formulas (VLOOKUP / XLOOKUP).",
+                exp_tag: "Career History",
+                exp_title: "Work Experience",
+                exp1_role: "General Accountant",
+                exp1_comp: "Akfa Manufacturing Factory | Saudi Arabia",
+                exp1_date: "Apr 2026 - Present",
+                exp1_b1: "Recorded daily journal entries, vouchers, and maintained General Ledger accuracy.",
+                exp1_b2: "Managed Accounts Receivable (AR) and Accounts Payable (AP) and performed customer/vendor balance reconciliations.",
+                exp1_b3: "Processed monthly payroll and monitored/reconciled employee petty cash, advances, and expense reports.",
+                exp1_b4: "Performed daily bank reconciliations, verified sales/purchase invoices, and prepared/filed VAT returns.",
+                exp2_role: "Accountant",
+                exp2_comp: "Unique Franchise Trading Company (Barn's) | Ha'il, Saudi Arabia",
+                exp2_date: "Nov 2024 - Nov 2025",
+                exp2_b1: "Monitored daily inventory levels achieving 99% accuracy in stock tracking.",
+                exp2_b2: "Prepared weekly and monthly inventory reports with trend analysis, reorder recommendations, and periodic/annual physical counts.",
+                exp2_b3: "Monitored expiration dates to reduce waste, managed petty cash, and negotiated supplier quotations for cost savings.",
+                exp3_role: "Accountant",
+                exp3_comp: "ALKAFFARY GROUP | Riyadh, Saudi Arabia",
+                exp3_date: "Dec 2020 - Nov 2024",
+                exp3_b1: "Processed 100+ monthly invoices for warehouse sales and reduced overdue accounts receivable by 25% through systematic collections.",
+                exp3_b2: "Entered payment receipts into SAP ERP with sequence verification and performed daily cash register reconciliations and bank deposits.",
+                exp3_b3: "Participated in showroom and warehouse inventory counts and coordinated purchase orders and stock transfers.",
+                exp4_role: "General Accountant",
+                exp4_comp: "Ausus Altaqadom for Trading Company | Saudi Arabia",
+                exp4_date: "Jul 2020 - Dec 2020",
+                exp4_b1: "Maintained general ledger, accounts receivable, and accounts payable, and prepared compliant financial statements.",
+                exp4_b2: "Managed inventory accounting and reconciliations while implementing internal controls for financial integrity.",
+                exp5_role: "Accountant",
+                exp5_comp: "Hassan Naser Pharmacy | Mansoura, Egypt",
+                exp5_b1: "Recorded and processed invoices, managed pharmaceutical stock control, and coordinated supplier orders.",
+                exp6_role: "Financial Accountant",
+                exp6_comp: "Business Compaq | Cairo, Egypt",
+                exp6_b1: "Maintained accounting records with 100% accuracy, conducted monthly bank reconciliations, and assisted with tax returns.",
+                cert_tag: "Credentials & Education",
+                cert_title: "Verified Certifications & Degree",
+                oracle_badge: "Oracle Certified",
+                verify_lbl: "Verify",
+                edu_tag: "Academic Degree",
+                edu_deg: "Bachelor of Commerce (BCom) - Accounting and Finance",
+                edu_uni: "Misr Higher Institute for Engineering and Technology | Egypt",
+                cnt_tag: "Get In Touch",
+                cnt_title: "Direct Contact Channels",
+                cnt_phone_lbl: "Mobile / WhatsApp",
+                cnt_email_lbl: "Email Address",
+                cnt_loc_lbl: "Current Location",
+                cnt_loc_val: "Khamis Mushait, Saudi Arabia",
+                footer_copy: "© 2026 Samy Ahmed — General Accountant. All rights reserved.",
+                modal_dl_one: "Download This PDF"
+            }
+        };
+
+        const certificationsData = [
+            { title: "Reading Financial Statements", issuer: "Corporate Finance Institute (CFI)", url: "https://credentials.corporatefinanceinstitute.com/8a87e754-3169-4693-bbfe-a6c0898ab3df#acc.isJWouhM" },
+            { title: "Accounting Fundamentals", issuer: "Corporate Finance Institute (CFI)", url: "https://credentials.corporatefinanceinstitute.com/c1fd8a99-c69f-42df-8e66-44035cd3bce1#acc.hWwBG8xT" },
+            { title: "Corporate Finance Fundamentals", issuer: "Corporate Finance Institute (CFI)", url: "https://credentials.corporatefinanceinstitute.com/a9687f7f-97e8-4880-8e72-b3a3fc9653bd#acc.SlwgEMap" },
+            { title: "Excel Fundamentals – Formulas for Finance", issuer: "Corporate Finance Institute (CFI)", url: "https://credentials.corporatefinanceinstitute.com/37803acb-ec2f-448b-9e48-603eaafc8c2c#acc.XHWNE5mD" },
+            { title: "Fundamentals of Data Analysis in Excel", issuer: "Corporate Finance Institute (CFI)", url: "https://credentials.corporatefinanceinstitute.com/1e7e84ff-22d6-45f0-8ac6-beece4d0a621#acc.SYwsq0Ay" },
+            { title: "Supply Chain Management", issuer: "Udemy", url: "https://www.udemy.com/certificate/UC-9f3fd121-edeb-4298-a8fe-db3425ed7998/" },
+            { title: "Foundations of Working Capital Management", issuer: "LinkedIn Learning", url: "https://www.linkedin.com/learning/certificates/722491e8deec13c8f0ba094c8c4f3b388b3b6708b77c7dc268be9ba00a41b7d2?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_certifications_details%3BY8gRrkcERNKG91Ct53Scdg%3D%3D" },
+            { title: "Inventory Management Foundations", issuer: "LinkedIn Learning", url: "https://www.linkedin.com/learning/certificates/5d2fec0528eb0c9a733c1ad91b6332e11adbeacf3e96db458a3871776b50967d?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_certifications_details%3BY8gRrkcERNKG91Ct53Scdg%3D%3D" },
+            { title: "The Future of AI for Accounting and Finance", issuer: "LinkedIn Learning", url: "https://www.linkedin.com/learning/certificates/444cec9df9bb3a7815ff5e21a931353f10224055395d01c6d75eae6b922544b5?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_certifications_details%3BY8gRrkcERNKG91Ct53Scdg%3D%3D" },
+            { title: "Fundamentals of Digital Marketing", issuer: "Google Digital Garage", url: "https://skillshop.exceedlms.com/student/award/JcnPWxmqScFaZXwCsAWWPGYE" },
+            { title: "The Art of Effective Communication Skills", issuer: "Edraak", url: "https://programs.edraak.org/learn/verify-certificate/ebd746e4b48e411ba1ea7a1253d7c2df/?lang=en" }
+        ];
+
+        function renderCertifications() {
+            const grid = document.getElementById('cert-grid');
+            const verifyText = i18n[currentLang].verify_lbl;
+            grid.innerHTML = certificationsData.map((c, idx) => `
+                <a href="${c.url}" target="_blank" rel="noopener noreferrer" class="${idx === certificationsData.length - 1 ? 'md:col-span-2' : ''} flex items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 hover:border-teal-500 transition-all shadow-sm group">
+                    <div class="min-w-0" dir="ltr">
+                        <div class="text-xs sm:text-sm font-bold text-navy-900 dark:text-white truncate group-hover:text-teal-600 dark:group-hover:text-teal-400">${c.title}</div>
+                        <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">${c.issuer}</div>
+                    </div>
+                    <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-xs font-bold text-teal-700 dark:text-teal-300">
+                        <span>${verifyText}</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </span>
+                </a>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function filterSkills(category) {
+            document.querySelectorAll('.skill-filter-btn').forEach(btn => {
+                btn.className = 'skill-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white dark:bg-navy-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-teal-500 transition-all';
+            });
+            const activeBtn = document.getElementById(`filter-${category}`);
+            if (activeBtn) {
+                activeBtn.className = 'skill-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-navy-900 text-white dark:bg-teal-600 transition-all';
+            }
+
+            document.querySelectorAll('.skill-card').forEach(card => {
+                if (category === 'all' || card.getAttribute('data-cat') === category) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        function updateReorderCalc() {
+            const usage = parseInt(document.getElementById('usage-slider').value, 10);
+            const lead = parseInt(document.getElementById('lead-slider').value, 10);
+            const safety = Math.round(usage * lead * 0.25);
+            const rop = (usage * lead) + safety;
+
+            document.getElementById('usage-val').textContent = usage;
+            document.getElementById('lead-val').textContent = lead;
+            document.getElementById('safety-out').textContent = safety;
+            document.getElementById('rop-out').textContent = rop;
+        }
+
+        function ltr(txt) {
+            return `<bdi dir="ltr" style="unicode-bidi: isolate;">${txt}</bdi>`;
+        }
+
+        function getCVHtml(lang) {
+            if (lang === 'en') {
+                return `
+                <div class="cv-sheet" dir="ltr">
+                    <div class="cv-block">
+                        <h1>SAMY AHMED</h1>
+                        <div class="cv-role">General Accountant</div>
+                        <div class="cv-meta">
+                            Khamis Mushait, Saudi Arabia &nbsp;|&nbsp; +966 50 808 1559 &nbsp;|&nbsp; samy.a.elbialy@gmail.com &nbsp;|&nbsp; linkedin.com/in/samy-ahmed-gomaa
+                        </div>
+                    </div>
+
+                    <div class="cv-block">
+                        <h2>Professional Summary</h2>
+                        <p>General Accountant with 5+ years of experience in financial operations and inventory management. Oracle Certified General Accountant with expertise in SAP and Oracle ERP systems. Skilled in accounts payable, accounts receivable, general ledger, and financial reporting. Proven track record of improving efficiency and accuracy in retail, manufacturing, and trading environments.</p>
+                    </div>
+
+                    <div class="cv-block">
+                        <h2>Professional Skills</h2>
+                        <p><strong>Financial Accounting:</strong> General Ledger, Accounts Payable, Accounts Receivable, Month-End Close, Financial Statements, Bank Reconciliation, Journal Entries, Invoice Processing, Cash Flow Management, VAT Returns.</p>
+                        <p><strong>Inventory &amp; Supply Chain:</strong> Stock Control, Cycle Counts, Physical Inventory, FIFO Method, Expiry Tracking, Procurement, Vendor Management, Purchase Orders, Warehouse Operations.</p>
+                        <p><strong>Technology &amp; Systems:</strong> SAP ERP, Oracle E-Business Suite 12, Advanced Excel (VLOOKUP, Pivot Tables), Data Analysis, Financial Modeling.</p>
+                        <p><strong>Languages &amp; Soft Skills:</strong> Arabic (Native), English (Professional), Problem Solving, Process Improvement, Detail-Oriented.</p>
+                    </div>
+
+                    <h2>Work History</h2>
+
+                    <div class="cv-block">
+                        <div class="job-head"><span>GENERAL ACCOUNTANT</span><span>Apr 2026 – Present</span></div>
+                        <div class="job-sub">Akfa Manufacturing Factory | Saudi Arabia</div>
+                        <ul>
+                            <li>Recorded daily journal entries, vouchers, and maintained general ledger accuracy.</li>
+                            <li>Managed Accounts Receivable (AR) and Accounts Payable (AP) to ensure smooth cash flow.</li>
+                            <li>Monitored and reconciled employee petty cash, advances, and expense reports.</li>
+                            <li>Managed customer and vendor accounts, performing regular balance reconciliations.</li>
+                            <li>Processed monthly payroll and ensured accurate employee compensation management.</li>
+                            <li>Performed bank reconciliations, verified sales/purchase invoices, and filed VAT returns.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cv-block">
+                        <div class="job-head"><span>ACCOUNTANT</span><span>Nov 2024 – Nov 2025</span></div>
+                        <div class="job-sub">Unique Franchise Trading Company (Barn's) | Ha'il, Saudi Arabia</div>
+                        <ul>
+                            <li>Monitored daily inventory levels achieving 99% accuracy in stock tracking.</li>
+                            <li>Prepared weekly and monthly inventory reports with trend analysis and reorder recommendations.</li>
+                            <li>Conducted monthly, quarterly, and annual physical inventory counts and monitored expiration dates to reduce waste.</li>
+                            <li>Managed petty cash with complete expense tracking and negotiated supplier quotations for cost savings.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cv-block">
+                        <div class="job-head"><span>ACCOUNTANT</span><span>Dec 2020 – Nov 2024</span></div>
+                        <div class="job-sub">ALKAFFARY GROUP | Riyadh, Saudi Arabia</div>
+                        <ul>
+                            <li>Processed 100+ monthly invoices for warehouse cash and credit sales and reduced overdue AR by 25% through systematic collections.</li>
+                            <li>Entered payment receipts into SAP ERP with sequence verification and performed daily cash register reconciliations and bank deposits.</li>
+                            <li>Participated in showroom and warehouse inventory counts and coordinated transfers and purchase orders.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cv-block">
+                        <div class="job-head"><span>GENERAL ACCOUNTANT</span><span>Jul 2020 – Dec 2020</span></div>
+                        <div class="job-sub">Ausus Altaqadom for Trading Company | Saudi Arabia</div>
+                        <ul>
+                            <li>Maintained general ledger, accounts receivable, and accounts payable, and prepared compliant financial statements.</li>
+                            <li>Managed inventory accounting and reconciliation processes and implemented internal controls.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cv-block">
+                        <div class="job-head"><span>ACCOUNTANT &amp; FINANCIAL ACCOUNTANT</span><span>2015 – 2017</span></div>
+                        <div class="job-sub">Hassan Naser Pharmacy (Mansoura) &amp; Business Compaq (Cairo) | Egypt</div>
+                        <ul>
+                            <li>Maintained accounting records with 100% accuracy, conducted monthly bank reconciliations, managed pharmaceutical stock control, and assisted with tax returns.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cv-block">
+                        <h2>Professional Certifications &amp; Education</h2>
+                        <ul>
+                            <li><strong>Oracle E-Business Suite 12 Financial Management Certified Implementation Specialist: Oracle General Ledger</strong> – Oracle</li>
+                            <li>Accounting Fundamentals | Corporate Finance Fundamentals | Reading Financial Statements – Corporate Finance Institute (CFI)</li>
+                            <li>Excel Fundamentals – Formulas for Finance | Fundamentals of Data Analysis in Excel – CFI</li>
+                            <li>Supply Chain Management (Udemy) | Inventory Management &amp; Working Capital Management (LinkedIn Learning)</li>
+                            <li>The Future of AI for Accounting and Finance (LinkedIn Learning) | Fundamentals of Digital Marketing (Google) | Effective Communication (Edraak)</li>
+                            <li><strong>Bachelor of Commerce (BCom) – Accounting and Finance (2012–2016)</strong> | Misr Higher Institute for Engineering and Technology, Egypt</li>
+                        </ul>
+                    </div>
+                </div>`;
+            }
+
+            return `
+            <div class="cv-sheet" dir="rtl">
+                <div class="cv-block">
+                    <h1>سامي أحمد</h1>
+                    <div class="cv-role">محاسب عام</div>
+                    <div class="cv-meta">
+                        خميس مشيط، المملكة العربية السعودية &nbsp;|&nbsp; ${ltr('+966 50 808 1559')} &nbsp;|&nbsp; ${ltr('samy.a.elbialy@gmail.com')} &nbsp;|&nbsp; ${ltr('linkedin.com/in/samy-ahmed-gomaa')}
+                    </div>
+                </div>
+
+                <div class="cv-block">
+                    <h2>الملخص المهني</h2>
+                    <p>محاسب عام بخبرة تتجاوز ${ltr('5')} سنوات في العمليات المالية وإدارة المخزون في قطاعات التصنيع والتجزئة والتجارة بالمملكة العربية السعودية. محاسب عام معتمد من ${ltr('Oracle')} مع خبرة متقدمة في أنظمة ${ltr('SAP ERP')} و ${ltr('Oracle E-Business Suite 12')}. متمكن في الذمم الدائنة والمدينة، الأستاذ العام، إعداد القوائم المالية، والامتثال لضريبة القيمة المضافة (${ltr('VAT')}).</p>
+                </div>
+
+                <div class="cv-block">
+                    <h2>المهارات المهنية والتقنية</h2>
+                    <p><strong>المحاسبة المالية:</strong> ${ltr('General Ledger, Accounts Payable/Receivable, Month-End Close, Financial Statements, Bank Reconciliation, VAT Returns')}.</p>
+                    <p><strong>المخزون وسلاسل الإمداد:</strong> ${ltr('Stock Control, Cycle & Physical Counts, FIFO Method, Expiry Tracking, Procurement, Purchase Orders')}.</p>
+                    <p><strong>الأنظمة وتحليل البيانات:</strong> ${ltr('SAP ERP, Oracle E-Business Suite 12, Advanced Excel (VLOOKUP, Pivot Tables), Financial Modeling')}.</p>
+                    <p><strong>اللغات والمهارات القيادية:</strong> العربية (اللغة الأم)، الإنجليزية (إجادة مهنية)، حل المشكلات، تحسين العمليات، الدقة في التفاصيل.</p>
+                </div>
+
+                <h2>الخبرات العملية</h2>
+
+                <div class="cv-block">
+                    <div class="job-head"><span>محاسب عام</span><span>أبريل ${ltr('2026')} - حتى الآن</span></div>
+                    <div class="job-sub">مصنع أكفا للصناعة | المملكة العربية السعودية</div>
+                    <ul>
+                        <li>تسجيل القيود اليومية والسندات وضمان دقة حسابات الأستاذ العام (${ltr('General Ledger')}).</li>
+                        <li>إدارة الذمم المدينة (${ltr('AR')}) والذمم الدائنة (${ltr('AP')}) ومطابقة حسابات العملاء والموردين لضمان انسيابية التدفقات النقدية.</li>
+                        <li>إعداد مسيرات الرواتب الشهرية ومراقبة وتسوية العهد النقدية والسلف ومصروفات الموظفين.</li>
+                        <li>إجراء المطابقات البنكية اليومية، مراجعة فواتير المبيعات والمشتريات، وإعداد وتقديم إقرارات ضريبة القيمة المضافة (${ltr('VAT')}).</li>
+                    </ul>
+                </div>
+
+                <div class="cv-block">
+                    <div class="job-head"><span>محاسب</span><span>نوفمبر ${ltr('2024')} - نوفمبر ${ltr('2025')}</span></div>
+                    <div class="job-sub">شركة الامتياز الفريد للتجارة (بارنز) | حائل، السعودية</div>
+                    <ul>
+                        <li>مراقبة مستويات المخزون اليومية وتحقيق دقة تتبع بلغت ${ltr('99%')}.</li>
+                        <li>إعداد تقارير المخزون الأسبوعية والشهرية مع تحليل الاتجاهات وتوصيات إعادة الطلب وتنفيذ الجرد الفعلي الدوري والسنوي.</li>
+                        <li>مراقبة تواريخ الصلاحية لتقليل الهدر، إدارة العهد النقدية، والتفاوض على عروض أسعار الموردين لتحقيق وفورات.</li>
+                    </ul>
+                </div>
+
+                <div class="cv-block">
+                    <div class="job-head"><span>محاسب</span><span>ديسمبر ${ltr('2020')} - نوفمبر ${ltr('2024')}</span></div>
+                    <div class="job-sub">مجموعة القفاري | الرياض، السعودية</div>
+                    <ul>
+                        <li>معالجة أكثر من ${ltr('100')} فاتورة شهرياً لمبيعات المستودعات وتقليص الذمم المدينة المتأخرة بنسبة ${ltr('25%')}.</li>
+                        <li>إدخال سندات القبض في نظام ${ltr('SAP ERP')} مع التحقق من التسلسل وإجراء المطابقات اليومية لصناديق المعارض والإيداعات البنكية.</li>
+                        <li>المشاركة في جرد المعارض والمستودعات وتنسيق أوامر الشراء والتحويلات بين المستودعات والإدارة المالية.</li>
+                    </ul>
+                </div>
+
+                <div class="cv-block">
+                    <div class="job-head"><span>محاسب عام</span><span>يوليو ${ltr('2020')} - ديسمبر ${ltr('2020')}</span></div>
+                    <div class="job-sub">شركة أسس التقدم للتجارة | السعودية</div>
+                    <ul>
+                        <li>إدارة الأستاذ العام والذمم المدينة والدائنة وإعداد القوائم المالية ومحاسبة المخزون وتطبيق ضوابط الرقابة الداخلية.</li>
+                    </ul>
+                </div>
+
+                <div class="cv-block">
+                    <div class="job-head"><span>محاسب / محاسب مالي</span><span>${ltr('2015 - 2017')}</span></div>
+                    <div class="job-sub">صيدلية حسن ناصر (المنصورة) &amp; شركة بيزنس كومباك (القاهرة) | مصر</div>
+                    <ul>
+                        <li>حفظ السجلات المحاسبية بدقة ${ltr('100%')}، إجراء التسويات البنكية الشهرية، وإدارة مخزون الأدوية وعلاقات الموردين.</li>
+                    </ul>
+                </div>
+
+                <div class="cv-block">
+                    <h2>الشهادات المهنية المعتمدة والمؤهل العلمي</h2>
+                    <ul>
+                        <li><strong>${ltr('Oracle E-Business Suite 12 Financial Management Certified Implementation Specialist: Oracle General Ledger')}</strong></li>
+                        <li>${ltr('Accounting Fundamentals | Corporate Finance Fundamentals | Reading Financial Statements – Corporate Finance Institute (CFI)')}</li>
+                        <li>${ltr('Excel Fundamentals – Formulas for Finance | Fundamentals of Data Analysis in Excel – CFI')}</li>
+                        <li>${ltr('Supply Chain Management (Udemy) | Inventory Management & Working Capital Management (LinkedIn Learning)')}</li>
+                        <li>${ltr('The Future of AI for Accounting and Finance (LinkedIn Learning) | Fundamentals of Digital Marketing (Google) | Effective Communication (Edraak)')}</li>
+                        <li><strong>بكالوريوس التجارة (${ltr('BCom')}) - المحاسبة والتمويل (${ltr('2012 - 2016')})</strong> | معهد مصر العالي للهندسة والتكنولوجيا، مصر</li>
+                    </ul>
+                </div>
+            </div>`;
+        }
+
+        function scaleCVPreview() {
+            const scrollContainer = document.getElementById('cv-modal-scroll');
+            const wrapper = document.getElementById('cv-scale-wrapper');
+            if (!scrollContainer || !wrapper) return;
+            const availableWidth = scrollContainer.clientWidth - 24;
+            const a4Width = 794;
+            if (availableWidth < a4Width) {
+                const scale = Math.max(0.4, availableWidth / a4Width);
+                wrapper.style.transform = `scale(${scale})`;
+                wrapper.style.width = `${a4Width}px`;
+                wrapper.style.marginBottom = `-${(1 - scale) * 1100}px`;
+            } else {
+                wrapper.style.transform = 'scale(1)';
+                wrapper.style.width = `${a4Width}px`;
+                wrapper.style.marginBottom = '0px';
+            }
+        }
+
+        function openCVModal() {
+            const modal = document.getElementById('cv-modal');
+            modal.classList.remove('hidden');
+            switchCVTab(currentLang);
+            setTimeout(scaleCVPreview, 30);
+        }
+
+        function closeCVModal() {
+            document.getElementById('cv-modal').classList.add('hidden');
+        }
+
+        function switchCVTab(lang) {
+            activeCVTab = lang;
+            const canvas = document.getElementById('cv-preview-canvas');
+            canvas.innerHTML = getCVHtml(lang);
+
+            const btnAr = document.getElementById('tab-cv-ar');
+            const btnEn = document.getElementById('tab-cv-en');
+            if (lang === 'ar') {
+                btnAr.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-teal-600 text-white';
+                btnEn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+            } else {
+                btnEn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-teal-600 text-white';
+                btnAr.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+            }
+            scaleCVPreview();
+        }
+
+        async function generatePDFFile(lang) {
+            const host = document.getElementById('pdf-render-host');
+            host.innerHTML = getCVHtml(lang);
+            const element = host.firstElementChild;
+            const filename = lang === 'ar' ? 'Samy_Ahmed_CV_AR.pdf' : 'Samy_Ahmed_CV_EN.pdf';
+
+            const opt = {
+                margin: [6, 0, 6, 0],
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, logging: false, width: 794 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'] }
+            };
+
+            await html2pdf().set(opt).from(element).save();
+            host.innerHTML = '';
+        }
+
+        async function downloadSinglePDF(lang) {
+            showToast(currentLang === 'ar' ? 'جاري تجهيز ملف PDF...' : 'Generating PDF...');
+            try {
+                await generatePDFFile(lang);
+                showToast(currentLang === 'ar' ? 'تم تحميل ملف PDF بنجاح' : 'PDF Downloaded');
+            } catch (e) {
+                showToast(currentLang === 'ar' ? 'حدث خطأ أثناء التحميل' : 'Download error');
+            }
+        }
+
+        async function downloadBothPDFs() {
+            showToast(currentLang === 'ar' ? 'جاري تجهيز النسخة الإنجليزية والعربية...' : 'Generating EN & AR PDFs...');
+            try {
+                await generatePDFFile('en');
+                await new Promise(r => setTimeout(r, 600));
+                await generatePDFFile('ar');
+                showToast(currentLang === 'ar' ? 'تم تحميل النسختين (EN + عربي) بنجاح!' : 'Both EN & AR PDFs downloaded!');
+            } catch (e) {
+                showToast(currentLang === 'ar' ? 'تعذر التحميل، جرب من نافذة المعاينة' : 'Please try from preview modal');
+            }
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            const htmlEl = document.documentElement;
+            htmlEl.lang = currentLang;
+            htmlEl.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+            document.getElementById('lang-toggle').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
+            document.title = currentLang === 'ar' ? 'سامي أحمد | محاسب عام' : 'Samy Ahmed | General Accountant';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[currentLang][key]) {
+                    el.innerHTML = i18n[currentLang][key];
+                }
+            });
+            renderCertifications();
+        }
+
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const isDark = htmlEl.classList.toggle('dark');
+            document.getElementById('theme-icon-dark').classList.toggle('hidden', isDark);
+            document.getElementById('theme-icon-light').classList.toggle('hidden', !isDark);
+        }
+
+        function copyText(text) {
+            const temp = document.createElement('input');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(currentLang === 'ar' ? `تم النسخ: ${text}` : `Copied: ${text}`);
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('cv-modal').classList.contains('hidden')) {
+                scaleCVPreview();
+            }
+        });
+
+        window.onload = function() {
+            renderCertifications();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
